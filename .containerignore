@@ -1,0 +1,6 @@
+instance/
+build/
+Containerfile
+.venv/
+.idea/
+__pycache__/

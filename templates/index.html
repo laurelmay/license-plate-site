@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>1611IC.com</title>
+    <style>
+        :root {
+            --plate-border-size: 8px;
+        }
+
+        *, *:before, *:after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-size: 16px;
+            line-height: 1.5em;
+            font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+            display: flex;
+            height: 100%;
+            flex-direction: column;
+            margin: 0;
+            padding: 0;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        .internet-capital {
+            background-color: #f4ea04;
+            color: #000;
+            width: fit-content;
+            font-size: 0.6em;
+            padding: 0 0.75em;
+            line-height: 1em;
+            font-weight: bold;
+            position: absolute;
+            bottom: calc(0.25em + var(--plate-border-size));
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+        }
+
+        .dot-com {
+            background-color: #040acc;
+            color: #f4ea04;
+
+            width: 3.5em;
+            height: 7em;
+            font-size: 0.5em;
+            line-height: 1em;
+            border-radius: 10em 0 0 10em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            right: var(--plate-border-size);
+            top: 3.5em;
+        }
+
+        .plate-number {
+            color: #0c0a6c;
+            font-family: "Times New Roman", Times, serif;
+            font-size: 2.5em;
+            font-weight: 500;
+            position: absolute;
+            top: 1em;
+            letter-spacing: 0.1em;
+            left: var(--plate-border-size);
+        }
+
+        .virginia-text {
+            color: #040acc;
+            font-size: 1.25em;
+            line-height: 1em;
+            font-family: "Times New Roman", Times, serif;
+            left: 50%;
+            top: calc(0.1em + var(--plate-border-size));
+            transform: translateX(-50%);
+            position: absolute;
+            box-sizing: inherit;
+        }
+
+        .license-plate {
+            max-width: 12em;
+            position: relative;
+            height: 6em;
+            user-select: none;
+            background-color: #fff;
+            border-radius: 0.75em;
+            box-shadow: inset 0 0 0 4px #eee, inset 0 0 0 8px #ccc;
+        }
+
+        .plate-wrapper {
+            margin-left: 1em;
+            margin-top: 0.5em;
+            box-sizing: content-box;
+            color-scheme: only light;
+            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact;
+        }
+
+        .content {
+            margin-left: auto;
+            margin-right: auto;
+            width: 100%;
+            padding-left: 1em;
+            padding-right: 1em;
+
+            @media screen and (min-width: 576px) {
+                max-width: 540px;
+            }
+
+            @media screen and (min-width: 768px) {
+                max-width: 720px;
+            }
+
+            @media screen and (min-width: 992px) {
+                max-width: 970px;
+            }
+
+            @media screen and (min-width: 1200px) {
+                max-width: 1170px;
+            }
+
+            @media screen and (min-width: 1400px) {
+                max-width: 1370px;
+            }
+        }
+
+        .faq-question {
+            font-weight: bold;
+            margin: 0;
+            padding: 0;
+        }
+
+        .faq-answer {
+            margin: 0;
+            padding: 0;
+        }
+
+        #count-display {
+            font-size: 1.25em;
+        }
+
+        {%- if not user_clicked %}
+        button {
+            font-family: inherit;
+            line-height: 1.15em;
+            margin: 0;
+            cursor: pointer;
+            touch-action: manipulation;
+            padding: 0.5em 1em;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            border-radius: 0.5em;
+            font-size: 1em;
+            color: #000;
+            font-weight: 400;
+            background-color: #fff;
+            border: 1px solid #000;
+
+            &:hover {
+                background-color: #ddd;
+            }
+        }
+        {%- endif %}
+
+        details {
+            padding: 0.25em;
+            margin: 0.25em;
+        }
+
+        details[open] {
+            @media screen {
+                border: 1px solid #000;
+                border-radius: 0.25em;
+            }
+        }
+
+        details summary {
+            cursor: pointer;
+            width: fit-content;
+        }
+
+        @media print {
+            details summary::marker {
+                content: "";
+            }
+
+            details summary::-webkit-details-marker {
+                display: none;
+            }
+
+            ::details-content {
+                content-visibility: visible;
+                height: auto !important;
+            }
+        }
+
+    </style>
+</head>
+<body>
+<div class="content">
+    <div class="plate-wrapper">
+        <div class="license-plate">
+            <div class="plate-number">1611IC</div>
+            <div class="virginia-text">VIRGINIA</div>
+            <div class="dot-com">.COM</div>
+            <div class="internet-capital">Internet C@pital</div>
+        </div>
+    </div>
+    <p id="count-display">This license plate has been seen {{ count }} time{{ '' if count == 1 else 's' }}!</p>
+    {%- if not user_clicked %}
+    <p>Did you see this license plate{% if count %} too{% endif %}?</p>
+    <button id="yes">Yes</button>
+    <button id="no">No</button>
+    {%- endif %}
+    <div class="faq">
+        <details class="faq-entry">
+            <summary class="faq-question">
+                What is this?
+            </summary>
+            <p class="faq-answer">
+                Virginia's Internet Capital plate design might be one of the ugliest designs the Commonwealth offers.
+                It seemed like it'd be fun to get that license plate and register a site that matches the actual
+                plate number (since the plate actually already includes the <code>.com</code> at the end).
+            </p>
+        </details>
+        <details class="faq-entry">
+            <summary class="faq-question">
+                What inspired this?
+            </summary>
+            <p class="faq-answer">
+                Virginia offers many designs of personalized license plates and pushes them fairly heavily during
+                the online process for registration renewal. In general, personalized license plates seem fairly common
+                in Virginia. Some designs are more popular than others, and Internet Capital seemed like it was maybe
+                one of the less popular ones. Its ugliness and 1999-ness is certainly a large part of its charm.
+            </p>
+        </details>
+        <details class="faq-entry">
+            <summary class="faq-question">
+                Why this domain?
+            </summary>
+            <p class="faq-answer">
+                I didn't customize the license plate number; I let the DMV assign me a plate and decided to register
+                whatever domain was shown on the plate that I was given.
+            </p>
+        </details>
+        <details class="faq-entry">
+            <summary class="faq-question">
+                Is Virginia the Internet Capital?
+            </summary>
+            <p class="faq-answer">
+                Virginia certainly thought so in 1999, and there's no signs that view has changed!
+            </p>
+        </details>
+    </div>
+</div>
+{%- if not user_clicked %}
+<script>
+    async function countMe() {
+        const resp = await fetch('/count-me', { method: 'POST' });
+        const body = await resp.text();
+        if (resp.status === 204 && !body) {
+            setTimeout(() => window.location.reload(), 100);
+        }
+    }
+
+    function dontCountMe() {
+        alert("Why are you here then?");
+    }
+
+    document.getElementById('yes')?.addEventListener('click', (ev) => {
+        countMe();
+        ev.preventDefault();
+    });
+    document.getElementById('no')?.addEventListener('click', (ev) => {
+        dontCountMe();
+        ev.preventDefault();
+    });
+</script>
+{%- endif %}
+</body>
+</html>
