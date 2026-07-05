@@ -1,5 +1,6 @@
 import datetime
 import os
+import sys
 
 import sqlalchemy
 from flask import Flask, request, render_template, send_from_directory, make_response
@@ -11,12 +12,16 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 class BaseModel(DeclarativeBase):
     pass
 
+db_string = os.getenv('DATABASE_URL')
+if not db_string:
+    print("DATABASE_URL must be specified", file=sys.stderr)
+    sys.exit(1)
 
 app = Flask(__name__)
 app.wsgi_app = ProxyFix(
     app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_port=1, x_prefix=1
 )
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///site.db"
+app.config["SQLALCHEMY_DATABASE_URI"] = db_string
 app.config["TEMPLATES_AUTO_RELOAD"] = True
 
 db = SQLAlchemy(app, model_class=BaseModel)
