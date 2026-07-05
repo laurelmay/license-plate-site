@@ -1,0 +1,26 @@
+image: archlinux
+packages:
+  - podman
+  - buildah
+environment: 
+  IMAGE_NAME: registry.laurelmay.me/1611ic/site
+secrets:
+  - c7d0175d-7a7f-4138-8871-3a4f0b665b11
+  - 379aadbb-2465-4ad7-a538-244373eaab9f
+  - a1047a82-bffc-46e1-8e1f-951486218ca2
+tasks:
+  - build-container: |
+      cd ~/1611ic.com
+      HASH="$(git rev-parse HEAD)"
+      export REGISTRY_AUTH_FILE="$HOME/podman-auth.json"
+      podman build -t "$IMAGE_NAME":latest .
+      podman push "$IMAGE_NAME:latest"
+      for tag in "$HASH"; do
+        podman tag "$IMAGE_NAME":latest "$IMAGE_NAME":$tag
+        podman push "$IMAGE_NAME":$tag
+      done
+submitter:
+  git.sr.ht:
+    enabled: true
+    allow-refs:
+      - refs/heads/main
