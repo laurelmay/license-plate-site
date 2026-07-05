@@ -49,15 +49,16 @@ def index():
 @app.route("/count-me", methods=["POST"])
 def count_me():
     timestamp = datetime.datetime.now(tz=datetime.UTC)
+    ip_address = request.remote_addr
+    user_agent = request.headers.get("User-Agent")
     try:
-        ip_address = request.remote_addr
-        user_agent = request.headers.get("User-Agent")
         db.session.add(
             Visit(ip_address=ip_address, timestamp=timestamp, user_agent=user_agent)
         )
         db.session.commit()
-    except sqlalchemy.exc.IntegrityError:
-        return "Already visited today", 400
+    except sqlalchemy.exc.IntegrityError as e:
+        app.logger.error("Unable to record visit", exc_info=e)
+        return "Bad request", 400
 
     resp = make_response("", 204)
     expires = timestamp + datetime.timedelta(hours=1)
