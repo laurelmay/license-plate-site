@@ -3,7 +3,7 @@ import os
 import sys
 
 import sqlalchemy
-from flask import Flask, request, render_template, send_from_directory, make_response
+from flask import Flask, request, render_template, make_response
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import Index
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -112,16 +112,6 @@ def count_me():
         httponly=True,
     )
     return resp
-
-
-@app.route("/favicon.ico", methods=["GET"])
-def favicon():
-    return send_from_directory(
-        os.path.join(app.root_path, "static"),
-        "favicon.ico",
-        mimetype="image/vnd.microsoft.icon",
-    )
-
 
 if __name__ == "__main__":
     with app.app_context():
