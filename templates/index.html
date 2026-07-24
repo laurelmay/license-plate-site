@@ -213,7 +213,7 @@
     </div>
     <p id="count-display">This license plate has been seen {{ count }} time{{ '' if count == 1 else 's' }}!</p>
     {%- if not user_clicked %}
-    <p>Did you see this license plate{% if count %} too{% endif %}?</p>
+    <p>Did you see this license plate{% if count %}, too{% endif %}?</p>
     <button id="yes">Yes</button>
     <button id="no">No</button>
     {%- endif %}
@@ -241,19 +241,16 @@
         </details>
         <details class="faq-entry">
             <summary class="faq-question">
-                Why this domain?
-            </summary>
-            <p class="faq-answer">
-                I didn't customize the license plate number; I let the DMV assign me a plate and decided to register
-                whatever domain was shown on the plate that I was given.
-            </p>
-        </details>
-        <details class="faq-entry">
-            <summary class="faq-question">
                 Is Virginia the Internet Capital?
             </summary>
             <p class="faq-answer">
-                Virginia certainly thought so in 1999, and there's no signs that view has changed!
+                Virginia certainly thought so in 1999, and there's no signs that view has changed! Virginia continues
+                to have a huge volume of data centers, something the Commonwealth is
+                <a
+                    href="https://jlarc.virginia.gov/landing-2024-data-centers-in-virginia.asp"
+                    target="_blank"
+                    rel="noopener"
+                >struggling to deal with</a>.
             </p>
         </details>
     </div>
