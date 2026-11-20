@@ -2,6 +2,8 @@ image: archlinux
 packages:
   - podman
   - buildah
+  - qemu-user-static
+  - qemu-user-static-binfmt
 environment: 
   IMAGE_NAME: registry.laurelmay.me/1611ic/site
 secrets:
@@ -13,11 +15,11 @@ tasks:
       cd ~/1611ic.com
       HASH="$(git rev-parse HEAD)"
       export REGISTRY_AUTH_FILE="$HOME/podman-auth.json"
-      podman build -t "$IMAGE_NAME":latest .
-      podman push "$IMAGE_NAME:latest"
-      for tag in "$HASH"; do
-        podman tag "$IMAGE_NAME":latest "$IMAGE_NAME":$tag
-        podman push "$IMAGE_NAME":$tag
+      # The runner is x86_64, so the arm64 image builds under QEMU, which needs its binfmt handlers registered.
+      sudo systemctl restart systemd-binfmt
+      podman build --platform linux/amd64,linux/arm64 --manifest "$IMAGE_NAME":latest .
+      for tag in latest "$HASH"; do
+        podman manifest push --all "$IMAGE_NAME":latest "docker://$IMAGE_NAME:$tag"
       done
 submitter:
   git.sr.ht:
