@@ -1,0 +1,66 @@
+name: Container image
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Each run pushes the latest tag, so runs finish in order rather than racing.
+concurrency:
+  group: container-image
+  cancel-in-progress: false
+
+env:
+  REGISTRY: registry.laurelmay.me
+  IMAGE_NAME: registry.laurelmay.me/1611ic/site
+
+jobs:
+  build:
+    name: Build ${{ matrix.arch }}
+    # Each architecture builds natively on its own runner, which avoids slow emulation.
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-26.04
+          - arch: arm64
+            runner: ubuntu-26.04-arm
+    runs-on: ${{ matrix.runner }}
+    env:
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install Podman
+        run: command -v podman >/dev/null || (sudo apt-get update && sudo apt-get install -y podman)
+      - name: Log in to the registry
+        env:
+          REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
+          REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
+        run: printf '%s' "$REGISTRY_PASSWORD" | podman login "$REGISTRY" --username "$REGISTRY_USERNAME" --password-stdin
+      - name: Build and push
+        run: |
+          podman build --platform "linux/$ARCH" -t "$IMAGE_NAME:$GITHUB_SHA-$ARCH" .
+          podman push "$IMAGE_NAME:$GITHUB_SHA-$ARCH"
+
+  manifest:
+    name: Publish manifest
+    needs: build
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Log in to the registry
+        env:
+          REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
+          REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
+        run: printf '%s' "$REGISTRY_PASSWORD" | podman login "$REGISTRY" --username "$REGISTRY_USERNAME" --password-stdin
+      - name: Combine architectures and push
+        run: |
+          podman manifest create "$IMAGE_NAME:$GITHUB_SHA"
+          for arch in amd64 arm64; do
+            podman manifest add "$IMAGE_NAME:$GITHUB_SHA" "docker://$IMAGE_NAME:$GITHUB_SHA-$arch"
+          done
+          for tag in "$GITHUB_SHA" latest; do
+            podman manifest push --all "$IMAGE_NAME:$GITHUB_SHA" "docker://$IMAGE_NAME:$tag"
+          done
